@@ -28,6 +28,16 @@ export const api = {
         }),
       },
     },
+    prediction: {
+      method: 'GET' as const,
+      path: '/api/prediction',
+      responses: {
+        200: z.object({
+          prediction: z.enum(['T', 'X']),
+          confidence: z.number(),
+        }),
+      },
+    },
   },
 };
 

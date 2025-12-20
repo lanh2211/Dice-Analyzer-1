@@ -8,6 +8,7 @@ export interface IStorage {
   createSession(session: InsertSession): Promise<Session>;
   getSessionsByHour(hour: string, limit: number): Promise<Session[]>;
   getStats(): Promise<{ total: number; wins: number; losses: number; winRate: number }>;
+  getNextPrediction(): Promise<{ prediction: "T" | "X"; confidence: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -41,6 +42,27 @@ export class DatabaseStorage implements IStorage {
     const winRate = total > 0 ? (wins / total) * 100 : 0;
     
     return { total, wins, losses, winRate };
+  }
+
+  async getNextPrediction(): Promise<{ prediction: "T" | "X"; confidence: number }> {
+    const now = new Date();
+    const currentHour = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    
+    const history = await this.getSessionsByHour(currentHour, 50);
+    const tCount = history.filter(s => s.result === "T").length;
+    const xCount = history.filter(s => s.result === "X").length;
+    const total = tCount + xCount;
+    
+    let prediction: "T" | "X" = tCount > xCount ? "T" : "X";
+    
+    // Fallback if no history
+    if (total === 0) {
+      prediction = "T";
+      return { prediction, confidence: 0 };
+    }
+    
+    const confidence = total > 0 ? (Math.max(tCount, xCount) / total) * 100 : 0;
+    return { prediction, confidence };
   }
 }
 

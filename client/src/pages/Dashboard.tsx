@@ -1,4 +1,4 @@
-import { useSessions, useStats } from "@/hooks/use-sessions";
+import { useSessions, useStats, usePrediction } from "@/hooks/use-sessions";
 import { StatCard } from "@/components/StatCard";
 import { OutcomeBadge, ResultBadge } from "@/components/OutcomeBadge";
 import { RecentActivityChart } from "@/components/RecentActivityChart";
@@ -10,7 +10,8 @@ import {
   Dices, 
   RefreshCw,
   Clock,
-  Hash
+  Hash,
+  Zap
 } from "lucide-react";
 import { 
   Table, 
@@ -26,6 +27,7 @@ import { motion } from "framer-motion";
 export default function Dashboard() {
   const { data: sessions = [], isLoading: loadingSessions, isFetching } = useSessions();
   const { data: stats, isLoading: loadingStats } = useStats();
+  const { data: prediction } = usePrediction();
 
   if (loadingSessions || loadingStats) {
     return (
@@ -238,6 +240,36 @@ export default function Dashboard() {
               Hình ảnh hóa kết quả 30 phiên cuối
             </p>
             <RecentActivityChart sessions={sessions} />
+          </div>
+
+          {/* Next Prediction Card */}
+          <div className="glass-card p-6 rounded-2xl border border-accent/20 bg-accent/5">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-accent" />
+              Dự Đoán Phiên Tiếp Theo
+            </h3>
+            {prediction ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-4">
+                  <div className="text-center flex-1">
+                    <p className="text-xs text-muted-foreground mb-2">Dự Đoán</p>
+                    <ResultBadge result={prediction.prediction as "T" | "X"} />
+                  </div>
+                  <div className="text-center flex-1">
+                    <p className="text-xs text-muted-foreground mb-2">Độ Tin Cậy</p>
+                    <p className="text-2xl font-bold text-accent">{prediction.confidence.toFixed(0)}%</p>
+                  </div>
+                </div>
+                <div className="w-full bg-secondary/30 rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="bg-gradient-to-r from-accent to-primary h-full transition-all duration-300"
+                    style={{ width: `${prediction.confidence}%` }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Đang tải dự đoán...</p>
+            )}
           </div>
 
           {/* System Info */}

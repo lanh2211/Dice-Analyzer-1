@@ -98,6 +98,11 @@ export async function registerRoutes(
     res.json(stats);
   });
 
+  app.get(api.sessions.prediction.path, async (req, res) => {
+    const prediction = await storage.getNextPrediction();
+    res.json(prediction);
+  });
+
   // Start the background worker
   startWorker();
 

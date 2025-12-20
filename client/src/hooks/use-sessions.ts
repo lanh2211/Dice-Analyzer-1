@@ -27,3 +27,15 @@ export function useStats() {
     refetchInterval: REFRESH_INTERVAL,
   });
 }
+
+export function usePrediction() {
+  return useQuery({
+    queryKey: [api.sessions.prediction.path],
+    queryFn: async () => {
+      const res = await fetch(api.sessions.prediction.path);
+      if (!res.ok) throw new Error("Failed to fetch prediction");
+      return api.sessions.prediction.responses[200].parse(await res.json());
+    },
+    refetchInterval: REFRESH_INTERVAL,
+  });
+}
