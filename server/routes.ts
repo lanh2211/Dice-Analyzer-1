@@ -1,16 +1,105 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage } from "./storage";
+import { api } from "@shared/routes";
+import { z } from "zod";
+
+// Background worker Logic
+let lastProcessedSessionId = 0;
+const ACCESS_TOKEN = ""; // Configurable
+const API_URL = "https://taixiu.backend-98423498294223x1.online/api/luckydice/GetSoiCau";
+
+async function fetchAndProcessData() {
+  try {
+    const response = await fetch(`${API_URL}?access_token=${ACCESS_TOKEN}`);
+    if (!response.ok) {
+        // console.error("API Error:", response.statusText);
+        return;
+    }
+    const data = await response.json();
+    
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    // Filter new sessions
+    const newSessions = data
+      .filter((s: any) => s.SessionId > lastProcessedSessionId)
+      .sort((a: any, b: any) => a.CreatedDate.localeCompare(b.CreatedDate));
+
+    for (const session of newSessions) {
+      const sessionId = session.SessionId;
+      const betSide = session.BetSide;
+      const result = betSide === 1 ? "X" : "T";
+      
+      // Calculate prediction
+      // Logic: Get last 50 sessions for current HH:MM. Count T vs X. 
+      // If T > X predict T, else X.
+      
+      const now = new Date();
+      const currentHour = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+      
+      const history = await storage.getSessionsByHour(currentHour, 50);
+      const tCount = history.filter(s => s.result === "T").length;
+      const xCount = history.filter(s => s.result === "X").length;
+      
+      let prediction = tCount > xCount ? "T" : "X";
+      
+      // Fallback if no history or equal (Logic from python: if None, predict opposite of result? No, python logic: if predict is None: predict = "T" if result == "X" else "X")
+      if (history.length === 0) {
+        prediction = result === "X" ? "T" : "X"; 
+      }
+
+      const outcome = prediction === result ? "Win" : "Loss";
+
+      await storage.createSession({
+        sessionId,
+        createdDate: session.CreatedDate,
+        hour: currentHour,
+        betSide,
+        result,
+        prediction,
+        outcome
+      });
+
+      lastProcessedSessionId = sessionId;
+      console.log(`Processed Session: ${sessionId} | Result: ${result} | Pred: ${prediction} | ${outcome}`);
+    }
+
+  } catch (error) {
+    console.error("Worker Error:", error);
+  }
+}
+
+function startWorker() {
+  // Initialize lastProcessedSessionId from DB
+  storage.getLastSession().then(last => {
+    if (last) {
+      lastProcessedSessionId = last.sessionId;
+    }
+    console.log("Worker started. Last Session ID:", lastProcessedSessionId);
+    
+    // Run immediately then interval
+    fetchAndProcessData();
+    setInterval(fetchAndProcessData, 3000); // 3 seconds
+  });
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get(api.sessions.list.path, async (req, res) => {
+    const sessions = await storage.getSessions();
+    res.json(sessions);
+  });
+
+  app.get(api.sessions.stats.path, async (req, res) => {
+    const stats = await storage.getStats();
+    res.json(stats);
+  });
+
+  // Start the background worker
+  startWorker();
 
   return httpServer;
 }

@@ -1,38 +1,47 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { sessions, type InsertSession, type Session } from "@shared/schema";
+import { eq, desc, count, sql } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getSessions(): Promise<Session[]>;
+  getLastSession(): Promise<Session | undefined>;
+  createSession(session: InsertSession): Promise<Session>;
+  getSessionsByHour(hour: string, limit: number): Promise<Session[]>;
+  getStats(): Promise<{ total: number; wins: number; losses: number; winRate: number }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getSessions(): Promise<Session[]> {
+    return await db.select().from(sessions).orderBy(desc(sessions.sessionId)).limit(100);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getLastSession(): Promise<Session | undefined> {
+    const [last] = await db.select().from(sessions).orderBy(desc(sessions.sessionId)).limit(1);
+    return last;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createSession(session: InsertSession): Promise<Session> {
+    const [newSession] = await db.insert(sessions).values(session).onConflictDoNothing({ target: sessions.sessionId }).returning();
+    return newSession;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getSessionsByHour(hour: string, limit: number): Promise<Session[]> {
+    return await db.select()
+      .from(sessions)
+      .where(eq(sessions.hour, hour))
+      .orderBy(desc(sessions.sessionId))
+      .limit(limit);
+  }
+
+  async getStats(): Promise<{ total: number; wins: number; losses: number; winRate: number }> {
+    const all = await db.select().from(sessions);
+    const total = all.length;
+    const wins = all.filter(s => s.outcome === "Win" || s.outcome === "Thắng").length;
+    const losses = all.filter(s => s.outcome === "Loss" || s.outcome === "Thua").length;
+    const winRate = total > 0 ? (wins / total) * 100 : 0;
+    
+    return { total, wins, losses, winRate };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
