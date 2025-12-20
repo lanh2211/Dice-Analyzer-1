@@ -61,11 +61,11 @@ async function fetchAndProcessData() {
       });
 
       lastProcessedSessionId = sessionId;
-      console.log(`Processed Session: ${sessionId} | Result: ${result} | Pred: ${prediction} | ${outcome}`);
+      console.log(`🔥 Phiên mới: ${sessionId} | KQ: ${result} | Dự đoán: ${prediction} | ${outcome === "Win" ? "Thắng" : "Thua"}`);
     }
 
   } catch (error) {
-    console.error("Worker Error:", error);
+    console.error("❌ Lỗi Worker:", error);
   }
 }
 
@@ -75,7 +75,7 @@ function startWorker() {
     if (last) {
       lastProcessedSessionId = last.sessionId;
     }
-    console.log("Worker started. Last Session ID:", lastProcessedSessionId);
+    console.log("🚀 Worker đã khởi động. Mã Phiên Cuối:", lastProcessedSessionId);
     
     // Run immediately then interval
     fetchAndProcessData();

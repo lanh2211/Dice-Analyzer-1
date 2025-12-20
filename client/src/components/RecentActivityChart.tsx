@@ -44,13 +44,13 @@ export function RecentActivityChart({ sessions }: RecentActivityChartProps) {
                   <div className="bg-popover border border-border p-3 rounded-lg shadow-xl text-xs">
                     <p className="text-muted-foreground mb-1">Session #{data.id}</p>
                     <p className="font-bold text-foreground">
-                      Result: <span className={data.result === 1 ? "text-blue-400" : "text-purple-400"}>
+                      Kết Quả: <span className={data.result === 1 ? "text-blue-400" : "text-purple-400"}>
                         {data.result === 1 ? "Tài" : "Xỉu"}
                       </span>
                     </p>
                     <p className="font-bold">
-                      Outcome: <span className={data.outcome === 1 ? "text-green-500" : "text-red-500"}>
-                        {data.outcome === 1 ? "Win" : "Loss"}
+                      Kết Cục: <span className={data.outcome === 1 ? "text-green-500" : "text-red-500"}>
+                        {data.outcome === 1 ? "Thắng" : "Thua"}
                       </span>
                     </p>
                   </div>

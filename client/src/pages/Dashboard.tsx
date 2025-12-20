@@ -32,7 +32,7 @@ export default function Dashboard() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          <p className="text-muted-foreground animate-pulse">Initializing System...</p>
+          <p className="text-muted-foreground animate-pulse">Đang khởi tạo hệ thống...</p>
         </div>
       </div>
     );
@@ -46,11 +46,11 @@ export default function Dashboard() {
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border/40 pb-6">
         <div>
           <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-            Taixiu Intelligence
+            Phúc Lành - Tài Xỉu AI
           </h1>
           <p className="text-muted-foreground mt-1 flex items-center gap-2">
             <Activity className="w-4 h-4 text-primary" />
-            System Status: <span className="text-green-500 font-medium">Operational</span>
+            Trạng thái: <span className="text-green-500 font-medium">Hoạt động</span>
           </p>
         </div>
 
@@ -58,7 +58,7 @@ export default function Dashboard() {
           <div className="bg-card/50 px-4 py-2 rounded-lg border border-border/50 flex items-center gap-3">
             <div className={`w-2 h-2 rounded-full ${isFetching ? 'bg-yellow-500 animate-pulse' : 'bg-green-500'}`} />
             <span className="text-xs font-mono text-muted-foreground">
-              {isFetching ? "SYNCING..." : "LIVE DATA"}
+              {isFetching ? "ĐANG ĐỒNG BỘ..." : "DỮ LIỆU TRỰC TIẾP"}
             </span>
           </div>
           <div className="text-right hidden md:block">
@@ -71,31 +71,31 @@ export default function Dashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <StatCard
-          title="Total Games"
+          title="Tổng Trận Đấu"
           value={stats?.total || 0}
           icon={<Dices className="w-6 h-6" />}
-          description="Lifetime sessions processed"
+          description="Phiên xử lý trọn đời"
           className="border-primary/20"
         />
         <StatCard
-          title="Win Rate"
+          title="Tỷ Lệ Thắng"
           value={`${((stats?.winRate || 0) * 100).toFixed(1)}%`}
           icon={<Target className="w-6 h-6 text-accent" />}
-          description="Overall prediction accuracy"
+          description="Độ chính xác dự đoán"
           className="border-accent/20"
         />
         <StatCard
-          title="Wins"
+          title="Trận Thắng"
           value={stats?.wins || 0}
           icon={<Trophy className="w-6 h-6 text-green-500" />}
-          description="Successful predictions"
+          description="Dự đoán thành công"
           className="border-green-500/20"
         />
         <StatCard
-          title="Losses"
+          title="Trận Thua"
           value={stats?.losses || 0}
           icon={<TrendingDown className="w-6 h-6 text-red-500" />}
-          description="Failed predictions"
+          description="Dự đoán thất bại"
           className="border-red-500/20"
         />
       </div>
@@ -108,10 +108,10 @@ export default function Dashboard() {
             <div className="p-6 border-b border-border/50 flex justify-between items-center bg-card/30">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <Hash className="w-5 h-5 text-primary" />
-                Session Log
+                Nhật Ký Phiên
               </h2>
               <span className="text-xs font-mono px-2 py-1 rounded bg-secondary text-secondary-foreground">
-                LAST {sessions.length} ENTRIES
+                {sessions.length} MỤC CUỐI
               </span>
             </div>
             
@@ -119,11 +119,11 @@ export default function Dashboard() {
               <Table>
                 <TableHeader className="bg-secondary/20 sticky top-0 backdrop-blur-sm z-10">
                   <TableRow className="border-border/50 hover:bg-transparent">
-                    <TableHead className="w-[120px] font-mono">SESSION ID</TableHead>
-                    <TableHead>TIMESTAMP</TableHead>
-                    <TableHead>RESULT</TableHead>
-                    <TableHead>PREDICTION</TableHead>
-                    <TableHead className="text-right">OUTCOME</TableHead>
+                    <TableHead className="w-[120px] font-mono">MÃ PHIÊN</TableHead>
+                    <TableHead>THỜI GIAN</TableHead>
+                    <TableHead>KẾT QUẢ</TableHead>
+                    <TableHead>DỰ ĐOÁN</TableHead>
+                    <TableHead className="text-right">KẾT QUẢ</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody className="font-mono text-sm">
@@ -165,7 +165,7 @@ export default function Dashboard() {
                   {sessions.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                        No sessions recorded yet. Waiting for incoming data...
+                        Chưa có phiên nào được ghi lại. Đang chờ dữ liệu...
                       </TableCell>
                     </TableRow>
                   )}
@@ -187,36 +187,36 @@ export default function Dashboard() {
             </div>
 
             <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-6">
-              Latest Result
+              Kết Quả Mới Nhất
             </h3>
 
             {latestSession ? (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">Session ID</p>
+                    <p className="text-xs text-muted-foreground mb-1">Mã Phiên</p>
                     <p className="text-2xl font-mono font-bold">#{latestSession.sessionId}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground mb-1">Time</p>
+                    <p className="text-xs text-muted-foreground mb-1">Giờ</p>
                     <p className="text-lg font-mono">{latestSession.hour}</p>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-secondary/30 border border-white/5 flex justify-between items-center">
                   <div className="text-center">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-1">Result</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-1">Kết Quả</p>
                     <ResultBadge result={latestSession.result as "T" | "X"} />
                   </div>
                   
                   <div className="h-8 w-px bg-border/50" />
                   
                   <div className="text-center">
-                    <p className="text-[10px] uppercase text-muted-foreground mb-1">Outcome</p>
+                    <p className="text-[10px] uppercase text-muted-foreground mb-1">Kết Quả</p>
                     <OutcomeBadge 
                       type={
                         latestSession.outcome === "Win" ? "win" : 
-                        latestSession.outcome === "Lose" ? "loss" : "pending"
+                        latestSession.outcome === "Loss" ? "loss" : "pending"
                       } 
                     />
                   </div>
@@ -224,7 +224,7 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground text-sm">
-                Waiting for first result...
+                Đang chờ kết quả đầu tiên...
               </div>
             )}
           </div>
@@ -232,10 +232,10 @@ export default function Dashboard() {
           {/* Activity Chart */}
           <div className="glass-card p-6 rounded-2xl border border-border/50">
             <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-2">
-              Performance Trend
+              Xu Hướng Hiệu Suất
             </h3>
             <p className="text-xs text-muted-foreground mb-4">
-              Last 30 sessions outcome visualization
+              Hình ảnh hóa kết quả 30 phiên cuối
             </p>
             <RecentActivityChart sessions={sessions} />
           </div>
@@ -245,17 +245,17 @@ export default function Dashboard() {
             <div className="flex items-center gap-3 mb-2">
               <Clock className="w-4 h-4 text-muted-foreground" />
               <span className="text-xs font-mono text-muted-foreground uppercase">
-                Last Updated
+                Cập Nhật Lần Cuối
               </span>
             </div>
             <p className="text-sm font-mono pl-7">
               {latestSession?.processedAt 
                 ? format(new Date(latestSession.processedAt), "PP HH:mm:ss")
-                : "No data"}
+                : "Không có dữ liệu"}
             </p>
             <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground/60">
                <RefreshCw className="w-3 h-3 animate-spin" />
-               Auto-refreshing every 5s
+               Tự động làm mới mỗi 5 giây
             </div>
           </div>
         </div>

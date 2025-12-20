@@ -13,9 +13,9 @@ export function OutcomeBadge({ type, text }: OutcomeBadgeProps) {
   };
 
   const labels = {
-    win: "WIN",
-    loss: "LOSS",
-    pending: "WAITING",
+    win: "THẮNG",
+    loss: "THUA",
+    pending: "CHỜẼ",
   };
 
   return (
