@@ -37,15 +37,27 @@ async function fetchAndProcessData() {
       const now = new Date();
       const currentHour = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
       
-      const history = await storage.getSessionsByHour(currentHour, 50);
-      const tCount = history.filter(s => s.result === "T").length;
-      const xCount = history.filter(s => s.result === "X").length;
+      // Get last 21 sessions globally for prediction (matching original design)
+      const lastSessions = await storage.getSessions();
+      const last21 = lastSessions.slice(0, 21);
+      const tCount = last21.filter(s => s.result === "T").length;
+      const xCount = last21.filter(s => s.result === "X").length;
       
-      let prediction = tCount > xCount ? "T" : "X";
+      let prediction: "T" | "X";
       
-      // Fallback if no history or equal (Logic from python: if None, predict opposite of result? No, python logic: if predict is None: predict = "T" if result == "X" else "X")
-      if (history.length === 0) {
-        prediction = result === "X" ? "T" : "X"; 
+      // No history - default to T
+      if (tCount + xCount === 0) {
+        prediction = "T";
+      } else {
+        // Predict opposite of majority (original design)
+        if (tCount > xCount) {
+          prediction = "X"; // Majority is T, so predict X
+        } else if (xCount > tCount) {
+          prediction = "T"; // Majority is X, so predict T
+        } else {
+          // Tied - 50-50, random
+          prediction = Math.random() > 0.5 ? "T" : "X";
+        }
       }
 
       // Normalize both values before comparison: strip whitespace and uppercase
