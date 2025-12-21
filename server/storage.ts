@@ -9,6 +9,7 @@ export interface IStorage {
   getSessionsByHour(hour: string, limit: number): Promise<Session[]>;
   getStats(): Promise<{ total: number; wins: number; losses: number; winRate: number }>;
   getNextPrediction(): Promise<{ prediction: "T" | "X"; confidence: number }>;
+  getNextSessionId(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -78,6 +79,11 @@ export class DatabaseStorage implements IStorage {
     }
     
     return { prediction, confidence };
+  }
+
+  async getNextSessionId(): Promise<number> {
+    const last = await this.getLastSession();
+    return last ? last.sessionId + 1 : 1;
   }
 }
 

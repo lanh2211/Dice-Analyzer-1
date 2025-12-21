@@ -39,3 +39,15 @@ export function usePrediction() {
     refetchInterval: REFRESH_INTERVAL,
   });
 }
+
+export function useNextSessionId() {
+  return useQuery({
+    queryKey: [api.sessions.nextSessionId.path],
+    queryFn: async () => {
+      const res = await fetch(api.sessions.nextSessionId.path);
+      if (!res.ok) throw new Error("Failed to fetch next session id");
+      return api.sessions.nextSessionId.responses[200].parse(await res.json());
+    },
+    refetchInterval: REFRESH_INTERVAL,
+  });
+}

@@ -103,6 +103,11 @@ export async function registerRoutes(
     res.json(prediction);
   });
 
+  app.get(api.sessions.nextSessionId.path, async (req, res) => {
+    const sessionId = await storage.getNextSessionId();
+    res.json({ sessionId });
+  });
+
   // Start the background worker
   startWorker();
 

@@ -1,4 +1,4 @@
-import { useSessions, useStats, usePrediction } from "@/hooks/use-sessions";
+import { useSessions, useStats, usePrediction, useNextSessionId } from "@/hooks/use-sessions";
 import { StatCard } from "@/components/StatCard";
 import { OutcomeBadge, ResultBadge } from "@/components/OutcomeBadge";
 import { RecentActivityChart } from "@/components/RecentActivityChart";
@@ -28,6 +28,7 @@ export default function Dashboard() {
   const { data: sessions = [], isLoading: loadingSessions, isFetching } = useSessions();
   const { data: stats, isLoading: loadingStats } = useStats();
   const { data: prediction } = usePrediction();
+  const { data: nextSessionData } = useNextSessionId();
 
   if (loadingSessions || loadingStats) {
     return (
@@ -249,10 +250,17 @@ export default function Dashboard() {
               Dự Đoán Phiên Tiếp Theo
             </h3>
             {prediction ? (
-              <div className="space-y-3">
+              <div className="space-y-4">
+                {/* Version Prediction */}
+                <div className="p-3 rounded-lg bg-secondary/20 border border-border/50">
+                  <p className="text-xs text-muted-foreground mb-1">Mã Phiên Tiếp Theo</p>
+                  <p className="text-xl font-mono font-bold text-accent">#{nextSessionData?.sessionId || "..."}</p>
+                </div>
+
+                {/* Outcome Prediction */}
                 <div className="flex items-center gap-4">
                   <div className="text-center flex-1">
-                    <p className="text-xs text-muted-foreground mb-2">Dự Đoán</p>
+                    <p className="text-xs text-muted-foreground mb-2">Dự Đoán Kết Quả</p>
                     <ResultBadge result={prediction.prediction as "T" | "X"} />
                   </div>
                   <div className="text-center flex-1">

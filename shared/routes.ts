@@ -38,6 +38,15 @@ export const api = {
         }),
       },
     },
+    nextSessionId: {
+      method: 'GET' as const,
+      path: '/api/next-session-id',
+      responses: {
+        200: z.object({
+          sessionId: z.number(),
+        }),
+      },
+    },
   },
 };
 
