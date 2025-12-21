@@ -45,23 +45,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNextPrediction(): Promise<{ prediction: "T" | "X"; confidence: number }> {
-    const now = new Date();
-    const currentHour = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    // Get last 21 results for prediction (matching original design)
+    const all = await db.select()
+      .from(sessions)
+      .orderBy(desc(sessions.sessionId))
+      .limit(21);
     
-    const history = await this.getSessionsByHour(currentHour, 50);
-    const tCount = history.filter(s => s.result === "T").length;
-    const xCount = history.filter(s => s.result === "X").length;
-    const total = tCount + xCount;
+    const tCount = all.filter(s => s.result === "T").length;
+    const xCount = all.filter(s => s.result === "X").length;
     
-    let prediction: "T" | "X" = tCount > xCount ? "T" : "X";
+    let prediction: "T" | "X";
+    let confidence: number;
     
-    // Fallback if no history
-    if (total === 0) {
-      prediction = "T";
-      return { prediction, confidence: 0 };
+    // No history - default to T with 0 confidence
+    if (tCount + xCount === 0) {
+      return { prediction: "T", confidence: 0 };
     }
     
-    const confidence = total > 0 ? (Math.max(tCount, xCount) / total) * 100 : 0;
+    // Predict opposite of majority (original design)
+    if (tCount > xCount) {
+      // Majority is T, so predict X
+      prediction = "X";
+      confidence = (tCount / (tCount + xCount)) * 100;
+    } else if (xCount > tCount) {
+      // Majority is X, so predict T
+      prediction = "T";
+      confidence = (xCount / (tCount + xCount)) * 100;
+    } else {
+      // Tied - 50-50, default to T
+      prediction = Math.random() > 0.5 ? "T" : "X";
+      confidence = 50;
+    }
+    
     return { prediction, confidence };
   }
 }
