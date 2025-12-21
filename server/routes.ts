@@ -31,32 +31,46 @@ async function fetchAndProcessData() {
       const result = (betSide === 1 ? "X" : "T").trim().toUpperCase();
       
       // Calculate prediction
-      // Logic: Get last 50 sessions for current HH:MM. Count T vs X. 
-      // If T > X predict T, else X.
+      // Logic: Compare total saved games vs 10 most recent games
       
       const now = new Date();
       const currentHour = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
       
-      // Get last 21 sessions globally for prediction (matching original design)
-      const lastSessions = await storage.getSessions();
-      const last21 = lastSessions.slice(0, 21);
-      const tCount = last21.filter(s => s.result === "T").length;
-      const xCount = last21.filter(s => s.result === "X").length;
+      // Get all sessions for total game statistics
+      const allSessions = await storage.getSessions();
+      const totalT = allSessions.filter(s => s.result === "T").length;
+      const totalX = allSessions.filter(s => s.result === "X").length;
+      
+      // Get last 10 sessions for recent statistics
+      const last10 = allSessions.slice(0, 10);
+      const recentT = last10.filter(s => s.result === "T").length;
+      const recentX = last10.filter(s => s.result === "X").length;
       
       let prediction: "T" | "X";
       
       // No history - default to T
-      if (tCount + xCount === 0) {
+      if (totalT + totalX === 0) {
         prediction = "T";
       } else {
-        // Predict opposite of majority (original design)
-        if (tCount > xCount) {
-          prediction = "X"; // Majority is T, so predict X
-        } else if (xCount > tCount) {
-          prediction = "T"; // Majority is X, so predict T
+        // Compare total trend vs recent trend
+        // If recent trend differs from total trend, predict the recent trend
+        // Otherwise predict opposite of total trend
+        const totalMajority = totalT > totalX ? "T" : (totalX > totalT ? "X" : null);
+        const recentMajority = recentT > recentX ? "T" : (recentX > recentT ? "X" : null);
+        
+        if (totalMajority && recentMajority && totalMajority !== recentMajority) {
+          // Recent trend differs from total - predict recent trend
+          prediction = recentMajority;
         } else {
-          // Tied - 50-50, random
-          prediction = Math.random() > 0.5 ? "T" : "X";
+          // Predict opposite of total trend
+          if (totalT > totalX) {
+            prediction = "X";
+          } else if (totalX > totalT) {
+            prediction = "T";
+          } else {
+            // Tied - 50-50, random
+            prediction = Math.random() > 0.5 ? "T" : "X";
+          }
         }
       }
 

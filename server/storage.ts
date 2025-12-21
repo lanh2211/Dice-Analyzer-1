@@ -47,36 +47,48 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNextPrediction(): Promise<{ prediction: "T" | "X"; confidence: number }> {
-    // Get last 21 results for prediction (matching original design)
-    const all = await db.select()
+    // Get all sessions for total game statistics
+    const allSessions = await db.select()
       .from(sessions)
-      .orderBy(desc(sessions.sessionId))
-      .limit(21);
+      .orderBy(desc(sessions.sessionId));
     
-    const tCount = all.filter(s => s.result === "T").length;
-    const xCount = all.filter(s => s.result === "X").length;
+    const totalT = allSessions.filter(s => s.result === "T").length;
+    const totalX = allSessions.filter(s => s.result === "X").length;
+    
+    // Get last 10 sessions for recent statistics
+    const last10 = allSessions.slice(0, 10);
+    const recentT = last10.filter(s => s.result === "T").length;
+    const recentX = last10.filter(s => s.result === "X").length;
     
     let prediction: "T" | "X";
     let confidence: number;
     
     // No history - default to T with 0 confidence
-    if (tCount + xCount === 0) {
+    if (totalT + totalX === 0) {
       return { prediction: "T", confidence: 0 };
     }
     
-    // Predict opposite of majority (original design)
-    if (tCount > xCount) {
-      // Majority is T, so predict X
-      prediction = "X";
-      confidence = (tCount / (tCount + xCount)) * 100;
-    } else if (xCount > tCount) {
-      // Majority is X, so predict T
-      prediction = "T";
-      confidence = (xCount / (tCount + xCount)) * 100;
+    // Compare total trend vs recent trend
+    const totalMajority = totalT > totalX ? "T" : (totalX > totalT ? "X" : null);
+    const recentMajority = recentT > recentX ? "T" : (recentX > recentT ? "X" : null);
+    
+    if (totalMajority && recentMajority && totalMajority !== recentMajority) {
+      // Recent trend differs from total - predict recent trend
+      prediction = recentMajority;
+      confidence = (Math.max(recentT, recentX) / 10) * 100;
     } else {
-      // Tied - 50-50, default to T
-      prediction = Math.random() > 0.5 ? "T" : "X";
-      confidence = 50;
+      // Predict opposite of total trend
+      if (totalT > totalX) {
+        prediction = "X";
+        confidence = (totalT / (totalT + totalX)) * 100;
+      } else if (totalX > totalT) {
+        prediction = "T";
+        confidence = (totalX / (totalT + totalX)) * 100;
+      } else {
+        // Tied - 50-50
+        prediction = Math.random() > 0.5 ? "T" : "X";
+        confidence = 50;
+      }
     }
     
     return { prediction, confidence };
