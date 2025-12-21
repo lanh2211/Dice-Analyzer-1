@@ -38,8 +38,9 @@ export class DatabaseStorage implements IStorage {
   async getStats(): Promise<{ total: number; wins: number; losses: number; winRate: number }> {
     const all = await db.select().from(sessions);
     const total = all.length;
-    const wins = all.filter(s => s.outcome === "Win" || s.outcome === "Thắng").length;
-    const losses = all.filter(s => s.outcome === "Loss" || s.outcome === "Thua").length;
+    // Normalize outcome comparison: strip whitespace and convert to uppercase
+    const wins = all.filter(s => (s.outcome?.trim().toUpperCase() || "") === "WIN").length;
+    const losses = all.filter(s => (s.outcome?.trim().toUpperCase() || "") === "LOSS").length;
     const winRate = total > 0 ? (wins / total) * 100 : 0;
     
     return { total, wins, losses, winRate };

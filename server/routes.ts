@@ -28,7 +28,7 @@ async function fetchAndProcessData() {
     for (const session of newSessions) {
       const sessionId = session.SessionId;
       const betSide = session.BetSide;
-      const result = betSide === 1 ? "X" : "T";
+      const result = (betSide === 1 ? "X" : "T").trim().toUpperCase();
       
       // Calculate prediction
       // Logic: Get last 50 sessions for current HH:MM. Count T vs X. 
@@ -48,7 +48,13 @@ async function fetchAndProcessData() {
         prediction = result === "X" ? "T" : "X"; 
       }
 
-      const outcome = prediction === result ? "Win" : "Loss";
+      // Normalize both values before comparison: strip whitespace and uppercase
+      const normalizedPrediction = prediction.trim().toUpperCase();
+      const normalizedResult = result.trim().toUpperCase();
+      const outcome = normalizedPrediction === normalizedResult ? "Win" : "Loss";
+
+      // DEBUG LOG: Print values before saving to catch any format mismatches
+      console.log(`📊 DEBUG: predict='${normalizedPrediction}' (raw: '${prediction}'), result='${normalizedResult}' (raw: '${result}'), outcome='${outcome}'`);
 
       await storage.createSession({
         sessionId,
